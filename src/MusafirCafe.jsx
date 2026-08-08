@@ -154,18 +154,19 @@ const MENU = [
 const CATEGORIES = ["Classics", "Milk & Foam", "Cold Journeys"];
 
 function Stamp() {
+  const green ="#3F7D45"
   return (
     <div
       style={{
         animation: "stampIn 0.35s ease-out",
-        border: `2px solid ${PALETTE.rust}`,
-        color: PALETTE.rust,
+        border: `2px solid ${green}`,
+        color: green,
         transform: "rotate(-6deg)",
       }}
       className="absolute -top-3 -right-3 rounded-full w-16 h-16 flex items-center justify-center text-[9px] font-bold tracking-widest uppercase bg-[#FBF5E8]"
     >
       <div className="text-center leading-tight">
-        Stamped
+        selected
         <br />
         ✓
       </div>
