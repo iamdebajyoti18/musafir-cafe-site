@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef } from "react";
 import { Coffee, Plus, Minus, MapPin, Mountain, X, Check } from "lucide-react";
+const API_URL = "http://54.204.171.191/api/orders";
 
 const FONTS = `
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
@@ -176,6 +177,8 @@ function Stamp() {
 
 export default function MusafirCafe() {
   const [cart, setCart] = useState({});
+  const [orderStatus, setOrderStatus] = useState(null);// null | "loading" | "success" | "error"
+  const [confirmedOrderId, setConfirmedOrderId] = useState(null);
   const ticketRef = useRef(null);
 
   const add = (id) => setCart((c) => ({ ...c, [id]: (c[id] || 0) + 1 }));
@@ -192,6 +195,27 @@ export default function MusafirCafe() {
       delete next[id];
       return next;
     });
+    const placeOrder = async () => {
+      setOrderStatus("loading");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: cartItems.map((i) => ({ name: i.name, qty: i.qty, price: i.price })),
+            total,
+          }),
+        });
+        if (!res.ok) throw new Error("Order failed");
+        const data = await res.json();
+        setConfirmedOrderId(data.orderId);
+        setOrderStatus("success");
+        setCart({});
+      } catch (err){
+        console.error(err);
+        setOrderStatus("error");
+      }
+    };
 
   const cartItems = useMemo(
     () =>
@@ -450,7 +474,8 @@ export default function MusafirCafe() {
                 </span>
               </div>
               <button
-                disabled={cartItems.length === 0}
+                disabled={cartItems.length === 0 || orderStatus === "loading"}
+                onClick={placeOrder}
                 style={{
                   background: cartItems.length ? PALETTE.rust : PALETTE.faint,
                   color: cartItems.length ? "#FBF5E8" : "rgba(34,22,16,0.4)",
@@ -458,8 +483,20 @@ export default function MusafirCafe() {
                 className="w-full rounded-full py-3 text-sm font-semibold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors"
               >
                 <Check size={16} />
-                Confirm order
+                {orderStatus === "loading" ? "Placing order..." : "Confirm order"}
               </button>
+              {orderStatus === "success" && (
+                <p className="mt-3 text-sm text-center" style={{ color: "#3F7D45" }}>
+                  ✓ Order #{confirmedOrderId} confirmed!
+                </p>
+              )}
+              {orderStatus === "error" && (
+                <p className="mt-3 text-sm text-center" style={{ color: PALETTE.rust }}>
+                  Something went wrong — please try again.
+                </p>
+              )
+
+              }  
             </div>
           </div>
 
