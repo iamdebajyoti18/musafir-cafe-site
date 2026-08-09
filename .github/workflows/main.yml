@@ -3,6 +3,13 @@ name: Deploy Musafir Cafe
 on:
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.js"
+      - "tailwind.config.js"
 
 jobs:
   build-and-deploy:
