@@ -10,7 +10,7 @@ app.use(express.json());
 
 // Basic health check — handy for confirming the server is alive (and later, for load balancers)
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok" });
+  res.json({ version: "1.0.1" });
 });
 
 // Create a new order
